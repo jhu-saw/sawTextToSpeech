@@ -5,7 +5,7 @@
   Author(s):  Anton Deguet
   Created on: 2013-05-15
 
-  (C) Copyright 2013-2020 Johns Hopkins University (JHU), All Rights Reserved.
+  (C) Copyright 2013-2026 Johns Hopkins University (JHU), All Rights Reserved.
 
 --- begin cisst license - do not edit ---
 
@@ -76,9 +76,9 @@ mtsTextToSpeech::mtsTextToSpeech(void):
 
     // MacOS
 #if (CISST_OS == CISST_DARWIN)
-    StringToSpeechCommand = "say \"%s\"";
+    StringToSpeechCommand = "say -- %s";
 #elif (CISST_OS == CISST_LINUX)
-    StringToSpeechCommand = "echo \"%s\" | espeak -s120 -k20";
+    StringToSpeechCommand = "printf '%%s\\n' %s | espeak -s120 -k20";
 #elif (CISST_OS == CISST_WINDOWS)
     Internals = new mtsTextToSpeechInternal;
 #else
@@ -86,7 +86,7 @@ mtsTextToSpeech::mtsTextToSpeech(void):
 #endif
 }
 
-mtsTextToSpeech::~mtsTextToSpeech()
+mtsTextToSpeech::~mtsTextToSpeech(void)
 {
 #if (CISST_OS == CISST_WINDOWS)
     delete Internals;
@@ -132,6 +132,8 @@ void mtsTextToSpeech::Run(void)
 
 void mtsTextToSpeech::Cleanup(void)
 {
+    // Finish queued speech before releasing the backend.
+    Run();
 #if (CISST_OS == CISST_WINDOWS)
     Internals->Voice->Release();
     Internals->Voice = 0;
@@ -148,8 +150,17 @@ void mtsTextToSpeech::StringToSpeechInternal(const std::string & text)
     MultiByteToWideChar(CP_ACP, 0, text.c_str(), -1, buffer, size);
     Internals->Voice->Speak(buffer, SPF_IS_XML, 0);
 #else
+    std::string argument = "'";
+    for (const char character : text) {
+        if (character == '\'') {
+            argument += "'\\''";
+        } else {
+            argument += character;
+        }
+    }
+    argument += "'";
     std::stringstream command;
-    command << cmnPrintf(StringToSpeechCommand.c_str()) << text;
+    command << cmnPrintf(StringToSpeechCommand.c_str()) << argument;
     int result = system(command.str().c_str());
     if (result < 0) {
         CMN_LOG_CLASS_RUN_ERROR << "StringToSpeechInternal: failed to execute system call for \"" << command.str() << "\"" << std::endl;

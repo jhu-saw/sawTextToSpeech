@@ -2,7 +2,7 @@ sawTextToSpeech
 ===============
 
 cisst/SAW component used to wrap text to speech tools on different OSs.  On Windows, it uses
- the C API while on Mac OS and Linux it relies on the command line tools available (flite on Linux, say on Mac OS)
+ the C API while on Mac OS and Linux it relies on the command line tools available (espeak on Linux, say on Mac OS)
 
 Links
 =====
@@ -14,4 +14,10 @@ Dependencies
 ============
  * Linux, Mac OS, Windows.
  * cisst libraries: https://github.com/jhu-cisst/cisst
- * sawKeyboard for example: http://github.com/jhu-saw/sawKeyboard
+
+Text input example
+==================
+
+```sh
+sawTextToSpeechExample
+```
