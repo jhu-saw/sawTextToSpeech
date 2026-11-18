@@ -20,10 +20,12 @@ http://www.cisst.org/cisst/license.txt.
 // system
 #include <iostream>
 // cisst/saw
-#include <cisstOSAbstraction/osaSleep.h>
 #include <cisstMultiTask/mtsManagerLocal.h>
+#include <cisstOSAbstraction/osaSleep.h>
 #include <sawKeyboard/mtsKeyboard.h>
 #include <sawTextToSpeech/mtsTextToSpeech.h>
+
+using namespace std::chrono_literals;
 
 int main(int CMN_UNUSED(argc), char ** CMN_UNUSED(argv))
 {
@@ -58,7 +60,7 @@ int main(int CMN_UNUSED(argc), char ** CMN_UNUSED(argv))
     std::cout << "Hit 'q' to quit.  Any other key should trigger text to speech." << std::endl;
     while (!keyboard->Done()) {
         std::cout << "." << std::flush;
-        osaSleep(1.0 * cmn_s);
+        osaSleep(1s);
     }
     std::cout << std::endl;
 
