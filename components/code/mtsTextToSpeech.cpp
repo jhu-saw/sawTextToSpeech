@@ -50,7 +50,7 @@ mtsTextToSpeech::mtsTextToSpeech(void):
     Internals(0),
     Preemptive(false),
     LastString(""),
-    LastBeep(Eigen::Vector3d::Zero())
+    LastBeep{}
 {
     mtsInterfaceProvided * interfaceProvided = this->AddInterfaceProvided("Configuration");
     if (interfaceProvided) {
@@ -119,13 +119,13 @@ void mtsTextToSpeech::Startup(void)
 void mtsTextToSpeech::Run(void)
 {
     LastString = "";
-    LastBeep.setZero();
+    LastBeep.fill(0.0);
     ProcessQueuedCommands();
     ProcessQueuedEvents();
     if (Preemptive && (LastString != "")) {
         StringToSpeechInternal(LastString);
     }
-    if (Preemptive && (LastBeep.any())) {
+    if (Preemptive && (LastBeep != std::array<double, 3>{})) {
         BeepInternal(LastBeep);
     }
 }
@@ -190,7 +190,7 @@ void mtsTextToSpeech::ButtonToSpeech(const prmEventButton & button)
     StringToSpeech(text);
 }
 
-void mtsTextToSpeech::Beep(const Eigen::Vector3d& durationFrequencyAmplitude)
+void mtsTextToSpeech::Beep(const std::array<double, 3>& durationFrequencyAmplitude)
 {
     if (Preemptive) {
         LastBeep = durationFrequencyAmplitude;
@@ -200,16 +200,16 @@ void mtsTextToSpeech::Beep(const Eigen::Vector3d& durationFrequencyAmplitude)
     }
 }
 
-void mtsTextToSpeech::BeepInternal(const Eigen::Vector3d& durationFrequencyAmplitude)
+void mtsTextToSpeech::BeepInternal(const std::array<double, 3>& durationFrequencyAmplitude)
 {
 #if (CISST_OS == CISST_DARWIN)
     std::cerr << CMN_LOG_DETAILS << " not implemented yet " << std::endl;
 #elif (CISST_OS == CISST_LINUX)
     std::stringstream command;
     command << "play -q -n -t alsa"
-            << " synth " << durationFrequencyAmplitude(0)
-            << " sine " << durationFrequencyAmplitude(1)
-            << " vol " << durationFrequencyAmplitude(2);
+            << " synth " << durationFrequencyAmplitude[0]
+            << " sine " << durationFrequencyAmplitude[1]
+            << " vol " << durationFrequencyAmplitude[2];
     int result = system(command.str().c_str());
     if (result < 0) {
         CMN_LOG_CLASS_RUN_ERROR << "StringToSpeechInternal: failed to execute system call for \"" << command.str() << "\"" << std::endl;

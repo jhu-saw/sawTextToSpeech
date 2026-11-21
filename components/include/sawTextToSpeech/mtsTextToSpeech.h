@@ -24,7 +24,7 @@ http://www.cisst.org/cisst/license.txt.
 #include <cisstParameterTypes/prmEventButton.h>
 #include <sawTextToSpeech/sawTextToSpeechRevision.h>
 
-#include <Eigen/Dense>
+#include <array>
 
 // Always include last
 #include <sawTextToSpeech/sawTextToSpeechExport.h>
@@ -89,11 +89,11 @@ class CISST_EXPORT mtsTextToSpeech: public mtsTaskFromSignal
     void StringToSpeechInternal(const std::string & text);
     void CharacterToSpeech(const char & character);
     void ButtonToSpeech(const prmEventButton & button);
-    void Beep(const Eigen::Vector3d& durationFrequencyAmplitude);
-    void BeepInternal(const Eigen::Vector3d& durationFrequencyAmplitude);
+    void Beep(const std::array<double, 3>& durationFrequencyAmplitude);
+    void BeepInternal(const std::array<double, 3>& durationFrequencyAmplitude);
     bool Preemptive;
     std::string LastString;
-    Eigen::Vector3d LastBeep;
+    std::array<double, 3> LastBeep;
 };
 
 CMN_DECLARE_SERVICES_INSTANTIATION(mtsTextToSpeech);
