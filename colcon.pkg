@@ -1,4 +1,6 @@
 {
   "name": "sawTextToSpeechAll",
-  "dependencies": ["cisst", "sawKeyboardAll"]
+  "dependencies": [
+    "cisst"
+  ]
 }
