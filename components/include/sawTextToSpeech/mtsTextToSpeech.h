@@ -41,7 +41,7 @@ class mtsTextToSpeechInternal;
 class CISST_EXPORT mtsTextToSpeech: public mtsTaskFromSignal
 {
     // declare services, requires dynamic creation
-    CMN_DECLARE_SERVICES(CMN_NO_DYNAMIC_CREATION, CMN_LOG_ALLOW_DEFAULT);
+    CMN_DECLARE_SERVICES(CMN_NO_DYNAMIC_CREATION);
  public:
     mtsTextToSpeech(void);
     ~mtsTextToSpeech(void);

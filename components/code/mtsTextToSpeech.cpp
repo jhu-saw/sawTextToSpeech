@@ -7,7 +7,7 @@
 #include <sawTextToSpeech/mtsTextToSpeech.h>
 
 #include <cisstCommon/cmnPortability.h>
-#include <cisstCommon/cmnPrintf.h>
+#include <cisstCommon/cmnLog.h>
 #include <cisstMultiTask/mtsInterfaceRequired.h>
 #include <cisstMultiTask/mtsInterfaceProvided.h>
 #include <cisstParameterTypes/prmEventButton.h>
@@ -46,7 +46,7 @@ mtsTextToSpeech::mtsTextToSpeech(void):
         interfaceProvided->AddCommandWrite(&mtsTextToSpeech::SetPreemptive, this,
                                            "SetPreemptive");
     } else {
-        CMN_LOG_CLASS_INIT_ERROR << "constructor: failed to add provided interface \"Configuration\"" << std::endl;
+        this->Logger()->error("constructor: failed to add provided interface \"Configuration\"");
     }
     interfaceProvided = this->AddInterfaceProvided("Commands");
     if (interfaceProvided) {
@@ -57,15 +57,15 @@ mtsTextToSpeech::mtsTextToSpeech(void):
         interfaceProvided->AddCommandWrite(&mtsTextToSpeech::Beep, this,
                                            "Beep");
     } else {
-        CMN_LOG_CLASS_INIT_ERROR << "constructor: failed to add provided interface \"Commands\"" << std::endl;
+        this->Logger()->error("constructor: failed to add provided interface \"Commands\"");
     }
 
 
     // MacOS
 #if (CISST_OS == CISST_DARWIN)
-    StringToSpeechCommand = "say -- %s";
+    StringToSpeechCommand = "say -- {}";
 #elif (CISST_OS == CISST_LINUX)
-    StringToSpeechCommand = "printf '%%s\\n' %s | espeak -s120 -k20";
+    StringToSpeechCommand = "printf '%s\\n' {} | espeak -s120 -k20";
 #elif (CISST_OS == CISST_WINDOWS)
     Internals = new mtsTextToSpeechInternal;
 #else
@@ -88,7 +88,7 @@ void mtsTextToSpeech::Startup(void)
     Internals->HResult = CLSIDFromProgID(OLESTR("SAPI.SpVoice"), &(Internals->CLSId));
 
     if (FAILED(Internals->HResult)) {
-        CMN_LOG_CLASS_INIT_ERROR << "Startup: failed to retrieve CLSID for COM server" << std::endl;
+        this->Logger()->error("Startup: failed to retrieve CLSID for COM server");
         return;
     }
     Internals->Voice = 0;
@@ -96,7 +96,7 @@ void mtsTextToSpeech::Startup(void)
                                           __uuidof(ISpVoice), (LPVOID *)&(Internals->Voice));
 
     if (FAILED(Internals->HResult)) {
-        CMN_LOG_CLASS_INIT_ERROR << "Startup: failed to start COM server" << std::endl;
+        this->Logger()->error("Startup: failed to start COM server");
         return;
     }
     Internals->Voice->SetVolume(100);
@@ -146,11 +146,10 @@ void mtsTextToSpeech::StringToSpeechInternal(const std::string & text)
         }
     }
     argument += "'";
-    std::stringstream command;
-    command << cmnPrintf(StringToSpeechCommand.c_str()) << argument;
-    int result = system(command.str().c_str());
+    const std::string command = fmt::format(fmt::runtime(StringToSpeechCommand), argument);
+    int result = system(command.c_str());
     if (result < 0) {
-        CMN_LOG_CLASS_RUN_ERROR << "StringToSpeechInternal: failed to execute system call for \"" << command.str() << "\"" << std::endl;
+        this->Logger()->error("StringToSpeechInternal: failed to execute system call for \"{}\"", command);
     }
 #endif
 }
@@ -201,7 +200,7 @@ void mtsTextToSpeech::Beep(const std::array<double, 3>& durationFrequencyAmplitu
 void mtsTextToSpeech::BeepInternal(const std::array<double, 3>& durationFrequencyAmplitude)
 {
 #if (CISST_OS == CISST_DARWIN)
-    std::cerr << CMN_LOG_DETAILS << " not implemented yet " << std::endl;
+    this->Logger()->warn("BeepInternal: not implemented yet");
 #elif (CISST_OS == CISST_LINUX)
     std::stringstream command;
     command << "play -q -n -t alsa"
@@ -210,10 +209,10 @@ void mtsTextToSpeech::BeepInternal(const std::array<double, 3>& durationFrequenc
             << " vol " << durationFrequencyAmplitude[2];
     int result = system(command.str().c_str());
     if (result < 0) {
-        CMN_LOG_CLASS_RUN_ERROR << "StringToSpeechInternal: failed to execute system call for \"" << command.str() << "\"" << std::endl;
+        this->Logger()->error("BeepInternal: failed to execute system call for \"{}\"", command.str());
     }
 #elif (CISST_OS == CISST_WINDOWS)
-    std::cerr << CMN_LOG_DETAILS << " not implemented yet " << std::endl;
+    this->Logger()->warn("BeepInternal: not implemented yet");
 #endif
 }
 

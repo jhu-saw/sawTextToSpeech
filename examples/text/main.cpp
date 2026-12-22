@@ -34,9 +34,8 @@ int main(int argc, char ** argv) {
                << "Enter a line of text to speak it. /quit or EOF exits.\n";
         return help ? 0 : 1;
     }
-    cmnLogger::SetMask(CMN_LOG_ALLOW_ALL);
-    cmnLogger::SetMaskDefaultLog(CMN_LOG_ALLOW_ALL);
-    cmnLogger::AddChannel(std::cerr, CMN_LOG_ALLOW_ERRORS_AND_WARNINGS);
+    cmnLog::SetLevel(spdlog::level::trace);
+    cmnLog::AddStdErr(spdlog::level::warn);
 
     TextInput input;
     mtsTextToSpeech textToSpeech;
